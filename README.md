@@ -58,6 +58,10 @@ for the exact command. Building firmware from source is documented in
 > Prometheus). It is now standalone — Spoolman and Prometheus have been removed
 > and replaced by on-device storage and the built-in web app.
 
+## Feedback
+
+Questions, bug reports and ideas: **[feedback@sohl.com](mailto:feedback@sohl.com?subject=Feedback%3A%20Filament%20Scale)**.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE). Commercial use, including selling assembled
