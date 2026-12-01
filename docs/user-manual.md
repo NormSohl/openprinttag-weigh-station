@@ -228,6 +228,11 @@ is ignored with a note at the bottom of the page. Outside the browser (an
 email, say) the scanner types its digits like a keyboard; nothing reaches the
 station.
 
+When a barcode is unknown, shared by several items, or disagrees with a
+product's own, the page links to [Verified by GS1](https://www.gs1.org/services/verified-by-gs1),
+the official barcode registry. It's free for 30 lookups a day and shows only
+what the brand entered, so the box itself is still the final word.
+
 ### Physical inventory audits
 
 1. On **Inventory**, press **Start audit**. Keep the page open.

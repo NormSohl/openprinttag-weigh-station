@@ -269,6 +269,10 @@ def test_unknown_barcode_says_so(sim, page):
     scan(page, gs1("400000000000"))
     page.wait_for_selector("#scan-msg:has-text('Unknown barcode')")
     assert page.input_value("select#prod") == "0"
+    link = page.locator("#scan-msg a:has-text('Verified by GS1')")
+    assert link.get_attribute("href") == "https://www.gs1.org/services/verified-by-gs1"
+    assert link.get_attribute("target") == "_blank"       # keeps the form open
+    assert "30 lookups a day" in page.inner_text("#scan-msg")
 
 
 def test_slow_typing_is_typing_and_a_bad_check_digit_is_ignored(sim, page):
@@ -368,6 +372,7 @@ def test_a_scan_never_overwrites_a_different_barcode(sim, page):
     page.wait_for_url("**/spool?id=*")
     assert "barcode is " + EAN.lstrip("0") in msgs[0] or "barcode is " + EAN in msgs[0]
     assert page.locator("#scan-conflict").is_visible()
+    assert page.locator("#scan-conflict a:has-text('Verified by GS1')").is_visible()
     assert str(_product(sim, pid)["gtin"]).lstrip("0") == EAN.lstrip("0")
 
 

@@ -609,6 +609,17 @@ static String head(const char* title, const char* active = "") {
     return h;
 }
 
+// Appended to barcode problems staff may want settled from outside: a code
+// that is unknown, shared, or disagrees with a product's own. GS1's registry
+// is the official answer, but only as complete as the brand's entry, and its
+// free site allows 30 lookups in 24 hours (the API is for GS1 members), so
+// this is a link for a person, never something the station calls. Attributes
+// use double quotes so it fits HTML and the scan scripts' JS strings alike.
+#define GS1_LOOKUP_NOTE \
+    " Unsure? Look it up on <a href=\"https://www.gs1.org/services/verified-by-gs1\" " \
+    "target=\"_blank\" rel=\"noopener\" style=\"color:#9c9\">Verified by GS1</a>, the " \
+    "official registry (free, 30 lookups a day; some products have little detail)."
+
 // ── Barcode scans (docs/design/barcode-onboarding.md, phase 2) ───────────────
 // A keyboard-wedge scanner is a keyboard: it types what it read and Enter,
 // a few ms apart. This document-level capture listener, on EVERY page (it is
@@ -1456,7 +1467,8 @@ static void handleSpoolDetail(AsyncWebServerRequest* req) {
                + esc(sc.c_str()) + "</b>. Either this spool was attached to the wrong "
                  "product, or the product's barcode is wrong. Nothing was changed: check "
                  "the box, then fix the spool (Restock) or <a href='/product?id="
-               + String((unsigned)sp.id) + "' style='color:#9c9'>the product</a>.</p>";
+               + String((unsigned)sp.id) + "' style='color:#9c9'>the product</a>."
+                 GS1_LOOKUP_NOTE "</p>";
         }
     }
     p += "<div class='card'>";
@@ -1871,16 +1883,16 @@ static const char ONBOARD_SCAN_SCRIPT[] =
     "var nl=Object.keys(seen).length,P=j.products;"
     "if(nl==1&&window.stkPick){stkPick(L[0].id);window.scanPicked=dd.value;upd();msg('Scanned '+c+' &rarr; <b>'+L[0].name+'</b>');return}"
     "if(nl>1&&window.stkOnly){stkOnly(L.map(function(s){return s.id}));"
-      "msg('Scanned '+c+': several Stock List items have this barcode &mdash; pick one.');return}"
+      "msg('Scanned '+c+': several Stock List items have this barcode &mdash; pick one." GS1_LOOKUP_NOTE "');return}"
     "if(P.length==1&&window.prodPick&&prodPick(P[0].id)){window.scanPicked=dd.value;upd();"
       "msg('Scanned '+c+' &rarr; <b>'+P[0].vendor+' '+P[0].material+'</b> "
       "&mdash; not on the Stock List.');return}"
     "if(P.length>1){msg('Scanned '+c+': matches several products ('+P.map(function(p){"
-      "return p.vendor+' '+p.material}).join(', ')+') &mdash; pick one below.');return}"
+      "return p.vendor+' '+p.material}).join(', ')+') &mdash; pick one below." GS1_LOOKUP_NOTE "');return}"
     "if(U.length){if(window.stkOnly)stkOnly(U.map(function(s){return s.id}));"
       "msg('Scanned '+c+' &rarr; <b>'+U[0].name+'</b> on the Stock List, but that row "
       "is not linked to a product &mdash; fix it on the Stock List.');return}"
-    "msg('Unknown barcode '+c+' &mdash; pick the stock item below.');"
+    "msg('Unknown barcode '+c+' &mdash; pick the stock item below." GS1_LOOKUP_NOTE "');"
     "var q=document.getElementById('stk-q');if(q)q.focus()"
   "}).catch(function(){msg('Scanned '+c+' &mdash; lookup failed.')})};"
 "var c=new URLSearchParams(location.search).get('scan');"
@@ -3727,9 +3739,9 @@ static const char STOCK_SCAN_SCRIPT[] =
     "if(P.length==1&&d&&window.itemPick&&itemPick(P[0].id)){"
         "msg(t+'Scanned '+c+' &rarr; <b>'+P[0].vendor+' '+P[0].material+'</b>');return}"
     "if(P.length>1)msg(t+'Scanned '+c+': several products have this barcode &mdash; pick one "
-      "under <i>Item is&hellip;</i>.');"
+      "under <i>Item is&hellip;</i>." GS1_LOOKUP_NOTE "');"
     "else{if(window.itemPick)itemPick(0);msg(t+'Scanned '+c+': no product has this barcode yet "
-      "&mdash; search the catalog or enter it; the barcode is filled in.')}"
+      "&mdash; search the catalog or enter it; the barcode is filled in." GS1_LOOKUP_NOTE "')}"
   "}).catch(function(){msg('Scanned '+c+' &mdash; lookup failed; the barcode is filled in.')})};"
 "})()</script>";
 
